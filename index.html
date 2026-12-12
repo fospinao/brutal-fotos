@@ -48,6 +48,7 @@
   var LIMITE = 3;
   if (EVENTO) { var evEl = document.getElementById('ev'); evEl.textContent = EVENTO; evEl.style.display = 'block'; document.title = EVENTO + ' · Imprime tu foto'; }
   var CLAVE_LS = 'brutalqr_' + (EVENTO || 'evento');
+  if (new URLSearchParams(location.search).has('reiniciar')) localStorage.removeItem(CLAVE_LS);
   var datos = null;
 
   var $ = function (id) { return document.getElementById(id); };
