@@ -45,7 +45,7 @@
 <script>
   var SCRIPT = 'https://script.google.com/macros/s/AKfycbwl82hLxOK7r7Y4ZyBMkd4nDG-6LfhwdE0TzbKzid6nxi1vaVmiDtIKJs9jI3EriWxu/exec';
   var EVENTO = (new URLSearchParams(location.search).get('evento') || '').slice(0, 60);
-  var LIMITE = 3;
+  var LIMITE = Math.max(0, parseInt(new URLSearchParams(location.search).get('limite') || '0', 10) || 0);  // 0 = sin límite
   if (EVENTO) { var evEl = document.getElementById('ev'); evEl.textContent = EVENTO; evEl.style.display = 'block'; document.title = EVENTO + ' · Imprime tu foto'; }
   var CLAVE_LS = 'brutalqr_' + (EVENTO || 'evento');
   if (new URLSearchParams(location.search).has('reiniciar')) localStorage.removeItem(CLAVE_LS);
