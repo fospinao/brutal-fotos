@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080a">
+<meta name="robots" content="noindex">
+<title>Grupo UMA · Cumbre Secreta 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#ff2a2a; --red2:#e11b22; --redDim:rgba(255,42,42,.35); --bg:#07080a; --panel:#111317;
+  --line:rgba(255,255,255,.12); --txt:#eef0f3; --mut:#9aa0a8;
+  --cond:'Barlow Condensed',Impact,sans-serif; --body:'Barlow',system-ui,sans-serif; --mono:'Share Tech Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:var(--txt);font-family:var(--body);overflow:hidden}
+body{display:flex;justify-content:center}
+#app{position:relative;width:100%;max-width:480px;height:100%;background:
+  radial-gradient(ellipse at 50% 35%,rgba(120,10,10,.25),transparent 60%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px),var(--bg);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- HUD frame ---------- */
+.hud{position:absolute;inset:0;pointer-events:none;z-index:1}
+.hud .c{position:absolute;width:22px;height:22px;border:2px solid var(--red)}
+.hud .tl{top:14px;left:14px;border-right:0;border-bottom:0}.hud .tr{top:14px;right:14px;border-left:0;border-bottom:0}
+.hud .bl{bottom:14px;left:14px;border-right:0;border-top:0}.hud .br{bottom:14px;right:14px;border-left:0;border-top:0}
+.hud .code{position:absolute;top:18px;font:10px var(--mono);color:#555c66;letter-spacing:1px}
+.hud .code.l{left:46px}.hud .code.r{right:46px}
+.hud .vline{position:absolute;top:22%;bottom:22%;width:1px;background:linear-gradient(transparent,var(--line),transparent)}
+.hud .vline.l{left:22px}.hud .vline.r{right:22px}
+.hud .plus{position:absolute;color:#4a4f57;font:16px var(--mono)}
+
+/* ---------- screens ---------- */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:56px 28px 34px;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;z-index:2}
+.screen.on{opacity:1;visibility:visible}
+.tag{display:inline-block;font:13px var(--mono);letter-spacing:3px;padding:7px 14px;color:#cfd3d8;position:relative}
+.tag:before,.tag:after{content:"";position:absolute;width:10px;height:100%;top:0;border:1.5px solid var(--red)}
+.tag:before{left:0;border-right:0}.tag:after{right:0;border-left:0}
+.tag.red{color:var(--red)}
+.h-red{font:800 clamp(40px,11vw,54px)/.95 var(--cond);color:var(--red);text-transform:uppercase;text-align:center;letter-spacing:.5px;text-shadow:0 0 24px rgba(255,30,30,.35)}
+.h-white{font:700 clamp(32px,9vw,42px)/1 var(--cond);text-transform:uppercase;text-align:center;margin-top:22px}
+.btn{position:relative;font:700 26px var(--cond);letter-spacing:.5px;text-transform:uppercase;padding:14px 36px;color:#fff;
+  background:linear-gradient(180deg,rgba(255,40,40,.25),rgba(120,0,0,.35));border:2px solid var(--red);box-shadow:0 0 22px rgba(255,30,30,.35),inset 0 0 18px rgba(255,30,30,.25);transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn:before,.btn:after{content:"";position:absolute;inset:-9px;border:2px solid var(--red);opacity:.8;
+  clip-path:polygon(0 0,18px 0,18px 2px,2px 2px,2px 18px,0 18px,0 0,100% 0,100% 18px,calc(100% - 2px) 18px,calc(100% - 2px) 2px,calc(100% - 18px) 2px,calc(100% - 18px) 0,100% 0,100% 100%,calc(100% - 18px) 100%,calc(100% - 18px) calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) calc(100% - 18px),100% calc(100% - 18px),100% 100%,0 100%,0 calc(100% - 18px),2px calc(100% - 18px),2px calc(100% - 2px),18px calc(100% - 2px),18px 100%,0 100%)}
+.btn:after{display:none}
+.btn.ghost{background:rgba(255,255,255,.04);border-color:#3a3f47;box-shadow:none;font-size:20px;padding:10px 18px}
+.btn.ghost:before{display:none}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.mono{font-family:var(--mono)}
+.mut{color:var(--mut)}
+
+/* emblem */
+.emblem{position:absolute;left:50%;top:40%;width:min(78vw,340px);aspect-ratio:1;transform:translate(-50%,-50%);opacity:.22;pointer-events:none}
+.emblem svg{width:100%;height:100%;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* decrypt ring */
+.ring{width:86px;height:86px;position:relative;margin:34px auto 10px}
+.ring i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent}
+.ring i:nth-child(1){border-top-color:var(--red);border-right-color:var(--red);animation:spin 1.6s linear infinite;box-shadow:0 0 14px rgba(255,30,30,.4)}
+.ring i:nth-child(2){inset:12px;border:2px dashed #5a5f67;animation:spin 6s linear infinite reverse}
+.ring i:nth-child(3){inset:26px;border:3px solid transparent;border-left-color:var(--red);animation:spin 1s linear infinite}
+.decrypt{font:12px var(--mono);letter-spacing:2px;color:#8d939b;text-align:center;min-height:16px}
+
+.logo-uma{font:800 34px var(--cond);letter-spacing:2px;color:#4b5059;text-align:center;line-height:.9}
+.logo-uma small{display:block;font:600 9px var(--body);letter-spacing:6px}
+
+/* ---------- registro ---------- */
+#s-reg{background:linear-gradient(160deg,rgba(150,10,10,.35),transparent 45%),linear-gradient(-30deg,rgba(130,0,0,.35),transparent 50%)}
+.date{font:800 clamp(58px,17vw,82px)/1 var(--cond);color:#fff;text-shadow:0 0 6px #ff3030,0 0 22px rgba(255,30,30,.8);-webkit-text-stroke:1px rgba(255,60,60,.7);margin-top:14px;letter-spacing:1px}
+.sub{font:600 19px/1.15 var(--cond);text-transform:uppercase;text-align:center;margin-top:10px}
+.stripes{position:absolute;left:-10%;right:-10%;top:52%;height:34%;transform:skewY(-22deg);opacity:.35;pointer-events:none;
+  background:repeating-linear-gradient(90deg,#c81414 0 46px,transparent 46px 58px,#5c8fd6 58px 62px,transparent 62px 96px)}
+form{width:100%;margin-top:auto;display:flex;flex-direction:column;gap:14px;position:relative;z-index:2}
+.field{position:relative}
+.field input{width:100%;font:500 21px var(--cond);text-transform:uppercase;letter-spacing:.5px;color:#fff;background:rgba(15,17,22,.85);border:1.5px solid #4a4f58;border-radius:4px;padding:14px 16px;outline:none;transition:border .2s}
+.field input::placeholder{color:#9ba1aa}
+.field input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,30,30,.15)}
+.field:before,.field:after{content:"+";position:absolute;color:var(--red);font:14px var(--mono);right:-12px}
+.field:before{top:-10px}.field:after{bottom:-10px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:#aeb3ba;line-height:1.35}
+.consent input{accent-color:var(--red);margin-top:2px;width:16px;height:16px;flex:none}
+#s-reg .btn{align-self:center;margin-top:6px}
+
+/* ---------- escaneo ---------- */
+#s-scan{padding:52px 20px 28px}
+.scan-title{font:700 24px var(--cond);text-transform:uppercase;letter-spacing:1px}
+.scan-box{position:relative;width:100%;aspect-ratio:3/4;max-height:62vh;margin-top:16px;overflow:hidden;background:#050608;border:1px solid #23262c}
+.scan-box video,.scan-box .fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:grayscale(.25) contrast(1.1) brightness(.95)}
+.scan-box .fallback{display:none;transform:none;filter:none}
+.scan-box .tint{position:absolute;inset:0;background:radial-gradient(ellipse 42% 36% at 50% 46%,transparent 60%,rgba(0,0,0,.65) 100%),linear-gradient(rgba(255,0,0,.06),rgba(255,0,0,.06));mix-blend-mode:normal}
+.scan-box canvas{position:absolute;inset:0;width:100%;height:100%}
+.oval{position:absolute;left:50%;top:46%;width:64%;height:62%;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(255,255,255,.35);transition:border-color .4s,box-shadow .4s}
+.oval.lock{border:2px solid var(--red);box-shadow:0 0 30px rgba(255,30,30,.45),inset 0 0 30px rgba(255,30,30,.25)}
+.oval.ok{border-color:#38ff8b;box-shadow:0 0 30px rgba(56,255,139,.45),inset 0 0 30px rgba(56,255,139,.2)}
+.laser{position:absolute;left:0;right:0;height:3px;top:10%;background:var(--red);box-shadow:0 0 12px 3px rgba(255,30,30,.8),0 0 40px 8px rgba(255,30,30,.35);opacity:0}
+.laser:after{content:"";position:absolute;left:0;right:0;bottom:3px;height:70px;background:linear-gradient(transparent,rgba(255,30,30,.22))}
+.laser.run{opacity:1;animation:sweep 1.5s ease-in-out infinite alternate}
+.laser.run.up:after{bottom:auto;top:3px;background:linear-gradient(rgba(255,30,30,.22),transparent)}
+@keyframes sweep{from{top:8%}to{top:88%}}
+.sb-c{position:absolute;width:34px;height:34px;border:3px solid var(--red)}
+.sb-c.tl{top:10px;left:10px;border-right:0;border-bottom:0}.sb-c.tr{top:10px;right:10px;border-left:0;border-bottom:0}
+.sb-c.bl{bottom:10px;left:10px;border-right:0;border-top:0}.sb-c.br{bottom:10px;right:10px;border-left:0;border-top:0}
+.readout{position:absolute;left:12px;top:52px;font:10px/1.5 var(--mono);color:rgba(255,120,120,.85);text-shadow:0 0 4px #000}
+.readout.r{left:auto;right:12px;text-align:right}
+.status{margin-top:16px;font:700 22px var(--cond);text-transform:uppercase;letter-spacing:1px;text-align:center;min-height:28px}
+.status.ok{color:#38ff8b;text-shadow:0 0 14px rgba(56,255,139,.5)}
+.bar{width:100%;height:4px;background:#1c1f24;margin-top:10px;overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:var(--red);box-shadow:0 0 10px var(--red);transition:width .3s}
+.scan-hint{font:12px var(--mono);color:#7d838b;margin-top:10px;text-align:center;letter-spacing:1px}
+.granted{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:rgba(0,30,12,.35);opacity:0;transition:opacity .3s}
+.granted.on{opacity:1}
+.granted b{font:800 40px/1 var(--cond);color:#38ff8b;text-shadow:0 0 18px rgba(56,255,139,.8);border:2px solid #38ff8b;padding:8px 16px;background:rgba(0,0,0,.55);letter-spacing:1px}
+
+/* ---------- bóveda ---------- */
+#vault{position:absolute;inset:0;z-index:20;pointer-events:none;visibility:hidden}
+#vault.on{visibility:visible}
+.door{position:absolute;top:0;bottom:0;width:50.5%;background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 22px),linear-gradient(180deg,#1a1c21,#0b0c0f);transition:transform 1.1s cubic-bezier(.7,0,.2,1)}
+.door.l{left:0;border-right:2px solid var(--red);box-shadow:inset -20px 0 40px rgba(0,0,0,.6)}
+.door.r{right:0;border-left:2px solid var(--red);box-shadow:inset 20px 0 40px rgba(0,0,0,.6)}
+#vault.open .door.l{transform:translateX(-102%)}#vault.open .door.r{transform:translateX(102%)}
+.dial{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px;border-radius:50%;border:6px solid #2c3038;background:radial-gradient(#15171b 55%,#0c0d10);box-shadow:0 0 0 2px var(--red),0 0 40px rgba(255,30,30,.4);transition:opacity .4s}
+.dial svg{width:100%;height:100%}
+#vault.turn .dial svg{animation:dialturn 1.1s cubic-bezier(.6,0,.3,1) forwards}
+@keyframes dialturn{to{transform:rotate(270deg)}}
+#vault.open .dial{opacity:0}
+.vault-txt{position:absolute;left:0;right:0;top:calc(50% + 120px);text-align:center;font:700 22px var(--cond);letter-spacing:2px;color:#38ff8b;text-shadow:0 0 12px rgba(56,255,139,.6);transition:opacity .3s}
+#vault.open .vault-txt{opacity:0}
+
+/* ---------- panel ---------- */
+#s-panel{padding:44px 16px 0;align-items:stretch}
+.p-head{text-align:center;position:relative;padding:10px 0 6px}
+.p-head h1{font:800 34px/1 var(--cond);letter-spacing:1px}
+.p-head p{font:500 14px var(--cond);letter-spacing:1.5px;color:#b5bac1;text-transform:uppercase;margin-top:2px}
+.live{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;padding:7px 14px;border:1.5px solid var(--red);border-radius:30px;background:rgba(160,10,10,.25);font:700 14px var(--cond);letter-spacing:.8px;text-transform:uppercase;box-shadow:0 0 16px rgba(255,30,30,.25)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.clock{font:12px var(--mono);text-align:center;color:#8d939b;margin-top:8px;letter-spacing:1px}
+.views{flex:1;overflow-y:auto;margin-top:12px;padding-bottom:20px;-webkit-overflow-scrolling:touch}
+.view{display:none;animation:fade .35s}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.card{position:relative;background:linear-gradient(180deg,#16181d,#101216);border:1px solid #262a31;padding:16px;margin-bottom:14px}
+.card:before,.card:after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--red)}
+.card:before{top:-1px;left:-1px;border-right:0;border-bottom:0}.card:after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.card h2{font:700 22px var(--cond);text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;justify-content:space-between}
+.warn{width:22px;height:22px;flex:none}
+.idrow{display:flex;gap:14px;margin-top:12px}
+.photo{width:108px;height:124px;flex:none;position:relative;border:2px solid var(--red);box-shadow:0 0 14px rgba(255,30,30,.35);overflow:hidden;background:#0a0b0d}
+.photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(.35) contrast(1.1)}
+.photo:after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--red);box-shadow:0 0 8px var(--red);animation:sweep2 2.6s ease-in-out infinite alternate}
+@keyframes sweep2{from{top:6%}to{top:94%}}
+.kv{font:500 15px/1.55 var(--cond);text-transform:uppercase;color:#a7adb5;letter-spacing:.3px;min-width:0}
+.kv b{color:#fff;font-weight:700}
+.kv .name{display:block;font:800 22px/1.05 var(--cond);color:#fff;margin-bottom:4px;word-break:break-word}
+.codes{display:flex;align-items:center;gap:10px;margin-top:12px}
+.codes canvas{width:64px;height:64px;image-rendering:pixelated;background:#fff;padding:3px;border-radius:2px}
+.barcode{flex:1;height:30px;background:repeating-linear-gradient(90deg,#ddd 0 2px,transparent 2px 4px,#ddd 4px 5px,transparent 5px 8px,#ddd 8px 11px,transparent 11px 12px)}
+.codes small{display:block;font:11px var(--mono);color:#8d939b;margin-top:4px}
+.chip{display:inline-block;font:700 12px var(--cond);letter-spacing:1px;padding:3px 8px;border:1px solid #38ff8b;color:#38ff8b;text-transform:uppercase}
+.btn-row{display:block;width:100%;margin-top:14px;padding:11px;font:700 18px var(--cond);text-transform:uppercase;letter-spacing:.5px;background:#1d2026;border:1.5px solid #3a3f47;border-radius:4px}
+.btn-row.red{background:rgba(140,10,10,.45);border-color:var(--red)}
+
+.days{display:flex;gap:6px;margin:12px 0}
+.days button{flex:1;padding:8px 4px;font:700 15px var(--cond);text-transform:uppercase;border:1.5px solid #353a42;color:#a7adb5;letter-spacing:.5px}
+.days button.on{border-color:var(--red);color:#fff;background:rgba(160,10,10,.3)}
+.now-card .k{font:600 14px var(--cond);color:#c9cdd3;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+.now-card .t{font:700 19px var(--cond);text-transform:uppercase;margin-top:6px}
+.prog{height:5px;background:#2a2d33;margin:12px 0 8px;border-radius:3px;overflow:hidden}
+.prog b{display:block;height:100%;background:var(--red);box-shadow:0 0 8px var(--red)}
+.tline{position:relative;margin-top:6px}
+.tl-item{display:grid;grid-template-columns:62px 14px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid #1e2126;align-items:start}
+.tl-item .h{font:15px var(--mono);color:#8d939b;padding-top:2px}
+.tl-item .dot{width:10px;height:10px;border:2px solid #4a4f58;border-radius:50%;margin-top:5px}
+.tl-item .x b{display:block;font:700 17px var(--cond);text-transform:uppercase;letter-spacing:.3px}
+.tl-item .x span{font-size:13px;color:#8d939b}
+.tl-item.done{opacity:.45}
+.tl-item.done .dot{background:#4a4f58}
+.tl-item.cur .dot{border-color:var(--red);background:var(--red);box-shadow:0 0 10px var(--red)}
+.tl-item.cur .h{color:var(--red)}
+.tl-item.cur .x b:after{content:" · EN CURSO";color:var(--red);font-size:13px}
+
+.map{width:100%;height:auto;display:block;margin-top:10px}
+.map .z{fill:rgba(255,255,255,.04);stroke:#4a4f58;stroke-width:1.5;cursor:pointer;transition:fill .2s}
+.map .z.sel{fill:rgba(255,30,30,.22);stroke:var(--red)}
+.map text{font:600 11px var(--cond);fill:#c9cdd3;text-transform:uppercase;letter-spacing:.5px;pointer-events:none}
+.map .you{fill:var(--red)}
+.map .pulse{fill:none;stroke:var(--red);stroke-width:2;animation:pulse 1.6s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{from{transform:scale(.4);opacity:1}to{transform:scale(2.4);opacity:0}}
+.zone-info{font-size:14px;color:#c9cdd3;margin-top:10px;min-height:40px;line-height:1.4}
+.zone-info b{font:700 18px var(--cond);text-transform:uppercase;color:#fff;display:block}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{border:1px solid #2a2e35;background:#0d0f12;padding:10px 6px;text-align:center}
+.stat b{display:block;font:800 30px/1 var(--cond);color:#fff}
+.stat span{font:600 11px var(--cond);color:#8d939b;text-transform:uppercase;letter-spacing:.8px}
+.stat.r b{color:var(--red);text-shadow:0 0 10px rgba(255,30,30,.5)}
+.feed{margin-top:12px;max-height:340px;overflow:hidden}
+.feed-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1e2126;animation:fade .4s}
+.feed-item .av{width:34px;height:34px;border-radius:50%;flex:none;background:#262a31 center/cover;border:1.5px solid #3a3f47;display:flex;align-items:center;justify-content:center;font:700 13px var(--cond);color:#c9cdd3}
+.feed-item.me .av{border-color:var(--red);box-shadow:0 0 8px rgba(255,30,30,.5)}
+.feed-item .x{flex:1;min-width:0}
+.feed-item .x b{display:block;font:700 15px var(--cond);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed-item .x span{font-size:12px;color:#8d939b}
+.feed-item time{font:12px var(--mono);color:#8d939b}
+.feed-item .ok{color:#38ff8b;font:11px var(--mono)}
+.zones{margin-top:12px}
+.zrow{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;font:600 13px var(--cond);text-transform:uppercase;color:#c9cdd3;margin:7px 0}
+.zrow .zb{height:8px;background:#22252b;overflow:hidden}
+.zrow .zb b{display:block;height:100%;background:linear-gradient(90deg,#8a0f0f,var(--red));transition:width .8s}
+.zrow em{font:12px var(--mono);font-style:normal;color:#8d939b;text-align:right}
+
+nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid #1c1f24;background:linear-gradient(transparent,#07080a 30%)}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border:1.5px solid #2e3238;border-radius:3px;font:700 12px var(--cond);text-transform:uppercase;letter-spacing:.5px;color:#a7adb5}
+nav.tabs button svg{width:20px;height:20px}
+nav.tabs button.on{border-color:var(--red);color:#fff;background:rgba(150,10,10,.3);box-shadow:0 0 12px rgba(255,30,30,.25)}
+.foot{font:10px var(--mono);color:#555c66;text-align:center;letter-spacing:1px;padding-bottom:4px}
+.foot button{color:#6b717a;text-decoration:underline;font:inherit}
+
+/* ---------- registro técnico ---------- */
+#log{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.92);display:none;flex-direction:column;padding:20px}
+#log.on{display:flex}
+#log h3{font:700 20px var(--cond);text-transform:uppercase}
+#log pre{flex:1;overflow:auto;margin:10px 0;padding:10px;background:#0d0f12;border:1px solid #262a31;font:11px/1.5 var(--mono);color:#b9e6c5;white-space:pre-wrap;word-break:break-all}
+#log .row{display:flex;gap:8px}
+#log .row button{flex:1;padding:10px;font:700 15px var(--cond);text-transform:uppercase;border:1.5px solid #3a3f47;border-radius:3px}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:#111;border:1px solid var(--red);padding:8px 14px;font:13px var(--mono);z-index:40;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="hud" aria-hidden="true">
+    <span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+    <span class="code l">AA_5</span><span class="code r">B_U1</span>
+    <span class="vline l"></span><span class="vline r"></span>
+  </div>
+
+  <!-- 1. INTRO -->
+  <section class="screen on" id="s-intro">
+    <span class="tag">TRANSMISIÓN ENCRIPTADA</span>
+    <div class="emblem" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+        <circle cx="100" cy="100" r="96" fill="none" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="100" cy="100" r="64" fill="none" stroke="#fff" stroke-width="1"/>
+        <ellipse cx="100" cy="100" rx="30" ry="64" fill="none" stroke="#fff" stroke-width=".8"/>
+        <line x1="36" y1="100" x2="164" y2="100" stroke="#fff" stroke-width=".8"/>
+        <line x1="44" y1="70" x2="156" y2="70" stroke="#fff" stroke-width=".6"/>
+        <line x1="44" y1="130" x2="156" y2="130" stroke="#fff" stroke-width=".6"/>
+        <text font-family="Barlow Condensed" font-weight="700" font-size="17" fill="#fff" letter-spacing="3"><textPath href="#circ">LA CUMBRE SECRETA · MISIÓN POSIBLE BAJAJ 2027 ·</textPath></text>
+      </svg>
+    </div>
+    <div style="margin-top:auto;position:relative;z-index:2;text-align:center">
+      <div class="h-red" id="intro-h">Agente, has sido elegido para una misión.</div>
+      <div class="h-white" id="intro-q">¿Estás dispuesto a aceptarla?</div>
+      <div class="ring"><i></i><i></i><i></i></div>
+      <div class="decrypt" id="decrypt">DESENCRIPTANDO ACCESO…</div>
+    </div>
+    <div style="margin-top:28px;position:relative;z-index:2">
+      <button class="btn" id="btn-accept">Aceptar misión</button>
+    </div>
+    <div class="logo-uma" style="margin-top:auto;padding-top:24px"><small>GRUPO</small>UMA</div>
+  </section>
+
+  <!-- 2. PRE-REGISTRO -->
+  <section class="screen" id="s-reg">
+    <div class="stripes" aria-hidden="true"></div>
+    <span class="tag">TRANSMISIÓN ENCRIPTADA</span>
+    <span class="tag red" style="margin-top:34px;font-size:18px">SAVE THE DATE</span>
+    <div class="date">02.03.2027</div>
+    <div class="sub">Completa tu pre-registro y registra<br>tu rostro para acceder a la misión.</div>
+    <form id="reg-form" autocomplete="on" novalidate>
+      <div class="field"><input id="f-name" name="name" placeholder="Nombre del agente" autocomplete="name" required></div>
+      <div class="field"><input id="f-mail" name="email" placeholder="Correo / línea segura" autocomplete="email" required></div>
+      <label class="consent"><input type="checkbox" id="f-ok" checked> Autorizo el uso de mi foto para el acceso al evento. (Demo: nada sale de este celular.)</label>
+      <button class="btn" type="submit" id="btn-reg">Registrar rostro</button>
+    </form>
+  </section>
+
+  <!-- 3. ESCANEO -->
+  <section class="screen" id="s-scan">
+    <div class="scan-title" id="scan-title">Verificación biométrica</div>
+    <div class="scan-box">
+      <video id="video" playsinline muted autoplay></video>
+      <svg class="fallback" id="fallback" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice"><rect width="300" height="400" fill="#101217"/><circle cx="150" cy="165" r="62" fill="#2a2e35"/><path d="M40 400c10-90 60-130 110-130s100 40 110 130z" fill="#2a2e35"/></svg>
+      <div class="tint"></div>
+      <canvas id="mesh"></canvas>
+      <div class="oval" id="oval"></div>
+      <div class="laser" id="laser"></div>
+      <span class="sb-c tl"></span><span class="sb-c tr"></span><span class="sb-c bl"></span><span class="sb-c br"></span>
+      <div class="readout" id="ro-l">SYS.BIO v2.7<br>CAM: --<br>PTS: 000</div>
+      <div class="readout r" id="ro-r">MATCH: --%<br>LUZ: OK<br>ID: ----</div>
+      <div class="granted" id="granted"><b>ACCESO CONCEDIDO</b></div>
+    </div>
+    <div class="status" id="status">Iniciando cámara…</div>
+    <div class="bar"><b id="bar"></b></div>
+    <div class="scan-hint" id="scan-hint">Ubica tu rostro dentro del óvalo</div>
+  </section>
+
+  <!-- 4. PANEL -->
+  <section class="screen" id="s-panel">
+    <div class="p-head">
+      <h1>GRUPO UMA</h1>
+      <p>Cumbre Secreta // Bajaj 2027</p>
+      <div class="live"><i></i>Operación en curso // Acceso autorizado</div>
+      <div class="clock" id="clock">CENTRO DE MANDO EN SITIO · 02-04 MARZO</div>
+    </div>
+
+    <div class="views">
+      <!-- ID -->
+      <div class="view on" id="v-id">
+        <div class="card">
+          <h2>Identificación de agente <svg class="warn" viewBox="0 0 24 24" fill="none" stroke="#ff2a2a" stroke-width="2"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18v.5"/></svg></h2>
+          <div class="idrow">
+            <div class="photo"><img id="id-photo" alt="Foto del agente"></div>
+            <div class="kv">
+              <span class="name" id="id-name">—</span>
+              ID: <b id="id-code">AG-2027-000</b><br>
+              Estado: <b>Activo</b> // Nivel: <b>Élite</b><br>
+              <span class="chip">Rostro verificado</span>
+            </div>
+          </div>
+          <div class="codes">
+            <canvas id="qr" width="25" height="25"></canvas>
+            <div style="flex:1"><div class="barcode"></div><small id="id-access">ACCESO CONCEDIDO · SALÓN PRINCIPAL</small></div>
+          </div>
+          <button class="btn-row red" id="btn-rescan">Volver a escanear rostro →</button>
+        </div>
+        <div class="card now-card" id="now-mini"></div>
+      </div>
+
+      <!-- CRONOGRAMA -->
+      <div class="view" id="v-agenda">
+        <div class="card">
+          <h2>Cronograma de misión <svg class="warn" viewBox="0 0 24 24" fill="none" stroke="#ff2a2a" stroke-width="2"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18v.5"/></svg></h2>
+          <div class="days" id="days"></div>
+          <div class="tline" id="timeline"></div>
+        </div>
+      </div>
+
+      <!-- MAPA -->
+      <div class="view" id="v-map">
+        <div class="card">
+          <h2>Mapa de operaciones <svg class="warn" viewBox="0 0 24 24" fill="none" stroke="#ff2a2a" stroke-width="2"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18v.5"/></svg></h2>
+          <div class="now-card"><div class="k">Centro de convenciones · Sede oficial</div></div>
+          <svg class="map" viewBox="0 0 320 250" id="map">
+            <rect x="4" y="4" width="312" height="242" fill="none" stroke="#2e3238" stroke-dasharray="4 4"/>
+            <rect class="z" data-z="reg" x="12" y="190" width="90" height="48"/><text x="57" y="218" text-anchor="middle">Registro</text>
+            <rect class="z" data-z="sal" x="12" y="12" width="180" height="120"/><text x="102" y="76" text-anchor="middle">Salón principal</text>
+            <rect class="z" data-z="lan" x="200" y="12" width="108" height="80"/><text x="254" y="56" text-anchor="middle">Zona de lanzamiento</text>
+            <rect class="z" data-z="han" x="200" y="100" width="108" height="138"/><text x="254" y="172" text-anchor="middle">Hangar Bajaj</text>
+            <rect class="z" data-z="com" x="110" y="140" width="82" height="98"/><text x="151" y="193" text-anchor="middle">Comedor</text>
+            <rect class="z" data-z="lounge" x="12" y="140" width="90" height="42"/><text x="57" y="165" text-anchor="middle">Lounge</text>
+            <circle class="pulse" cx="102" cy="100" r="7"/><circle class="you" cx="102" cy="100" r="5"/>
+            <text x="102" y="122" text-anchor="middle" style="fill:#ff2a2a">Estás aquí</text>
+          </svg>
+          <div class="zone-info" id="zone-info"><b>Salón principal</b>Toca una zona para ver qué pasa ahí.</div>
+        </div>
+      </div>
+
+      <!-- CENTRO DE MANDO -->
+      <div class="view" id="v-ops">
+        <div class="card">
+          <h2>Centro de mando <span class="chip" style="border-color:#ff2a2a;color:#ff2a2a">En vivo</span></h2>
+          <div class="stats">
+            <div class="stat"><b id="st-reg">0</b><span>Registrados</span></div>
+            <div class="stat r"><b id="st-in">0</b><span>En sitio</span></div>
+            <div class="stat"><b id="st-pct">0%</b><span>Asistencia</span></div>
+          </div>
+          <div class="zones" id="zones"></div>
+        </div>
+        <div class="card">
+          <h2>Minuto a minuto · Ingresos</h2>
+          <div class="feed" id="feed"></div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="on" data-v="v-id"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="11" r="2"/><path d="M6 16c1-2 5-2 6 0M14 10h4M14 13h4"/></svg>ID agente</button>
+      <button data-v="v-agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4M12 14v3l2 1"/></svg>Cronograma</button>
+      <button data-v="v-map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
+      <button data-v="v-ops"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Mando</button>
+    </nav>
+    <div class="foot">CUMBRE SECRETA // CONFIDENCIAL // GRUPO UMA 2027 · <button id="btn-log">v1 · registro</button></div>
+  </section>
+
+  <!-- BÓVEDA -->
+  <div id="vault" aria-hidden="true">
+    <div class="door l"></div><div class="door r"></div>
+    <div class="dial"><svg viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="80" fill="none" stroke="#3a3f47" stroke-width="2" stroke-dasharray="2 6"/>
+      <circle cx="100" cy="100" r="58" fill="none" stroke="#ff2a2a" stroke-width="3"/>
+      <circle cx="100" cy="100" r="20" fill="#ff2a2a" opacity=".85"/>
+      <g stroke="#cfd3d8" stroke-width="8" stroke-linecap="round"><line x1="100" y1="44" x2="100" y2="70"/><line x1="100" y1="130" x2="100" y2="156"/><line x1="44" y1="100" x2="70" y2="100"/><line x1="130" y1="100" x2="156" y2="100"/></g>
+    </svg></div>
+    <div class="vault-txt">IDENTIDAD CONFIRMADA</div>
+  </div>
+
+  <!-- REGISTRO TÉCNICO -->
+  <div id="log">
+    <h3>Registro técnico · v1</h3>
+    <pre id="log-pre"></pre>
+    <div class="row"><button id="log-copy">Copiar</button><button id="log-reset">Reiniciar demo</button><button id="log-close">Cerrar</button></div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(()=>{
+const VERSION='v1';
+const $=s=>document.querySelector(s);
+const LOG=[];
+function log(m){const t=new Date().toTimeString().slice(0,8);LOG.push(t+'  '+m);if(LOG.length>300)LOG.shift();}
+log('Inicio '+VERSION+' · '+navigator.userAgent);
+log('Pantalla '+innerWidth+'x'+innerHeight+' · HTTPS:'+(location.protocol==='https:')+' · getUserMedia:'+!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia));
+addEventListener('error',e=>log('ERROR '+e.message));
+
+const store={
+  get(){try{return JSON.parse(localStorage.getItem('uma_agent')||'null')}catch(e){return null}},
+  set(v){try{localStorage.setItem('uma_agent',JSON.stringify(v))}catch(e){log('No se pudo guardar: '+e.message)}}
+};
+let agent=store.get();
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));log('Pantalla: '+id);}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800);}
+
+/* ---------- INTRO ---------- */
+const dec=$('#decrypt');
+const decMsgs=['DESENCRIPTANDO ACCESO…','VALIDANDO CANAL SEGURO…','CANAL VERIFICADO'];
+let di=0;setInterval(()=>{di=(di+1)%decMsgs.length;dec.textContent=decMsgs[di]},1800);
+if(agent){
+  $('#intro-h').textContent='Bienvenido de nuevo, agente '+agent.name.split(' ')[0]+'.';
+  $('#intro-q').textContent='Escanea tu rostro para ingresar';
+  $('#btn-accept').textContent='Escanear rostro';
+}
+$('#btn-accept').onclick=()=>{ if(agent){startScan('access')} else show('s-reg'); };
+
+/* ---------- REGISTRO ---------- */
+$('#reg-form').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('#f-name').value.trim(), mail=$('#f-mail').value.trim();
+  if(name.length<2){$('#f-name').focus();toast('Escribe tu nombre');return}
+  if(mail.length<5){$('#f-mail').focus();toast('Escribe tu correo o celular');return}
+  if(!$('#f-ok').checked){toast('Debes autorizar el uso de la foto');return}
+  const n=100+Math.floor(Math.random()*900);
+  agent={name,mail,id:'AG-2027-'+n,photo:null,reg:Date.now()};
+  log('Registro: '+name+' · '+agent.id);
+  startScan('enroll');
+};
+
+/* ---------- ESCANEO ---------- */
+const video=$('#video'),mesh=$('#mesh'),ctx=mesh.getContext('2d');
+let stream=null,running=false,pts=[],raf=0;
+async function openCam(){
+  if(stream) return true;
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){log('Sin getUserMedia');return false}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:960}},audio:false});
+    video.srcObject=stream; await video.play().catch(()=>{});
+    const s=stream.getVideoTracks()[0].getSettings();
+    log('Cámara OK '+(s.width||'?')+'x'+(s.height||'?')+' · '+stream.getVideoTracks()[0].label);
+    return true;
+  }catch(err){log('Cámara falló: '+err.name+' '+err.message);return false}
+}
+function closeCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;log('Cámara cerrada')}}
+
+function genPts(){
+  pts=[];const W=mesh.width,H=mesh.height,cx=W/2,cy=H*.46,rx=W*.29,ry=H*.29;
+  for(let i=0;i<128;i++){
+    const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());
+    pts.push({x:cx+Math.cos(a)*rx*r*0.92,y:cy+Math.sin(a)*ry*r*0.95,on:false});
+  }
+  // rasgos: ojos, nariz, boca
+  [[-.38,-.25],[-.2,-.25],[.2,-.25],[.38,-.25],[0,0],[-.08,.08],[.08,.08],[-.25,.4],[0,.45],[.25,.4]].forEach(([dx,dy])=>pts.push({x:cx+dx*rx,y:cy+dy*ry,on:false,f:1}));
+}
+function drawMesh(progress){
+  const W=mesh.width,H=mesh.height;ctx.clearRect(0,0,W,H);
+  const n=Math.floor(pts.length*progress);
+  for(let i=0;i<n;i++)pts[i].on=true;
+  ctx.lineWidth=1;
+  for(let i=0;i<n;i++){const p=pts[i];
+    for(let j=i+1;j<n;j++){const q=pts[j],d=Math.hypot(p.x-q.x,p.y-q.y);
+      if(d<W*.085){ctx.strokeStyle='rgba(255,50,50,'+(0.5-d/(W*.2))+')';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}}}
+  for(let i=0;i<n;i++){const p=pts[i];ctx.fillStyle=p.f?'#fff':'#ff3b3b';ctx.beginPath();ctx.arc(p.x,p.y,p.f?3:1.8,0,7);ctx.fill()}
+  $('#ro-l').innerHTML='SYS.BIO v2.7<br>CAM: '+(stream?'FRONTAL':'SIM')+'<br>PTS: '+String(n).padStart(3,'0');
+}
+function capture(){
+  const c=document.createElement('canvas');const S=360;c.width=S;c.height=Math.round(S*1.15);const g=c.getContext('2d');
+  if(stream&&video.videoWidth){
+    const vw=video.videoWidth,vh=video.videoHeight,ratio=c.width/c.height;
+    let sw=vw*.62,sh=sw/ratio;if(sh>vh*.8){sh=vh*.8;sw=sh*ratio}
+    const sx=(vw-sw)/2,sy=Math.max(0,vh*.46-sh/2);
+    g.translate(c.width,0);g.scale(-1,1);g.drawImage(video,sx,sy,sw,sh,0,0,c.width,c.height);
+  }else{
+    g.fillStyle='#101217';g.fillRect(0,0,c.width,c.height);g.fillStyle='#2f343c';
+    g.beginPath();g.arc(c.width/2,c.height*.42,c.width*.22,0,7);g.fill();
+    g.beginPath();g.ellipse(c.width/2,c.height*1.02,c.width*.42,c.height*.32,0,0,7);g.fill();
+  }
+  return c.toDataURL('image/jpeg',.78);
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function startScan(mode){
+  if(running)return;running=true;
+  show('s-scan');
+  const st=$('#status'),bar=$('#bar'),oval=$('#oval'),laser=$('#laser'),hint=$('#scan-hint');
+  $('#scan-title').textContent=mode==='enroll'?'Registro biométrico':'Control de acceso';
+  st.className='status';st.textContent='Iniciando cámara…';bar.style.width='0';oval.className='oval';$('#granted').classList.remove('on');
+  hint.textContent='Ubica tu rostro dentro del óvalo';
+  const r=mesh.getBoundingClientRect();mesh.width=r.width*devicePixelRatio;mesh.height=r.height*devicePixelRatio;
+  ctx.clearRect(0,0,mesh.width,mesh.height);genPts();
+  const ok=await openCam();
+  $('#fallback').style.display=ok?'none':'block';video.style.display=ok?'block':'none';
+  if(!ok){hint.textContent='Sin cámara: modo simulación';toast('No se pudo abrir la cámara · modo simulación')}
+  $('#ro-r').innerHTML='MATCH: --%<br>LUZ: OK<br>ID: '+agent.id.slice(-3);
+  await sleep(900);
+  st.textContent='Buscando rostro…';bar.style.width='12%';
+  await sleep(1100);
+  oval.classList.add('lock');st.textContent='Rostro detectado';bar.style.width='25%';log('Rostro "detectado" (simulado)');
+  if(navigator.vibrate)navigator.vibrate(40);
+  await sleep(500);
+  laser.classList.add('run');st.textContent='Mapeando puntos biométricos…';hint.textContent='No te muevas';
+  const t0=performance.now(),D=3200;
+  await new Promise(res=>{const step=t=>{const p=Math.min(1,(t-t0)/D);drawMesh(p);bar.style.width=(25+p*55)+'%';
+    $('#ro-r').innerHTML='MATCH: '+Math.round(p*97+Math.random()*2)+'%<br>LUZ: OK<br>ID: '+agent.id.slice(-3);
+    laser.classList.toggle('up',((t/1500)|0)%2===1);
+    if(p<1)raf=requestAnimationFrame(step);else res()};raf=requestAnimationFrame(step)});
+  const photo=capture();
+  if(mode==='enroll'||!agent.photo){agent.photo=photo;}
+  agent.last=Date.now();store.set(agent);log('Foto '+(mode==='enroll'?'registrada':'verificada')+' ('+Math.round(photo.length/1024)+' KB)');
+  st.textContent=mode==='enroll'?'Guardando identidad…':'Verificando identidad…';bar.style.width='92%';
+  await sleep(900);
+  laser.classList.remove('run');oval.className='oval ok';bar.style.width='100%';
+  st.className='status ok';st.textContent=mode==='enroll'?'Identidad registrada':'Identidad confirmada · 99,2%';
+  $('#granted').classList.add('on');if(navigator.vibrate)navigator.vibrate([60,40,120]);
+  await sleep(1300);
+  closeCam();running=false;
+  openVault();
+}
+
+/* ---------- BÓVEDA ---------- */
+async function openVault(){
+  const v=$('#vault');v.className='on';
+  await sleep(250);v.classList.add('turn');
+  await sleep(1150);
+  buildPanel();show('s-panel');
+  v.classList.add('open');
+  await sleep(1300);v.className='';
+}
+
+/* ---------- PANEL ---------- */
+// Demo: el evento se simula "en vivo" el 02 de marzo 2027, empezando 10:05 a.m.
+const AGENDA=[
+ {d:'Día 1 · 02 Mar',items:[['07:00','Registro biométrico','Ingreso por reconocimiento facial','reg'],['08:30','Briefing general & expedientes','Salón principal','sal'],['10:00','Revelación de la misión','Salón principal','sal'],['11:15','Coffee táctico','Lounge','lounge'],['12:00','Almuerzo táctico','Comedor','com'],['14:00','Zona de lanzamiento: nuevos modelos','Zona de lanzamiento','lan'],['16:30','Desafío por equipos','Hangar Bajaj','han'],['20:00','Cena de bienvenida','Salón principal','sal']]},
+ {d:'Día 2 · 03 Mar',items:[['08:00','Desayuno de agentes','Comedor','com'],['09:00','Estrategia comercial 2027','Salón principal','sal'],['11:00','Prueba de manejo','Hangar Bajaj','han'],['13:00','Almuerzo','Comedor','com'],['15:00','Talleres por marca','Salones B y C','sal'],['21:00','Fiesta: misión cumplida','Hangar Bajaj','han']]},
+ {d:'Día 3 · 04 Mar',items:[['08:30','Desayuno','Comedor','com'],['10:00','Premiación de agentes','Salón principal','sal'],['12:00','Cierre y regreso','Registro','reg']]}
+];
+const ZONES={reg:['Registro','Control de acceso con reconocimiento facial. Sin filas: tu rostro es tu credencial.'],sal:['Salón principal','Plenarias, revelación de la misión y premiación. Capacidad 600 agentes.'],lan:['Zona de lanzamiento','Exhibición de los nuevos modelos 2027.'],han:['Hangar Bajaj','Desafíos por equipos, prueba de manejo y fiesta de cierre.'],com:['Comedor','Desayunos, almuerzos y cena.'],lounge:['Lounge','Coffee, networking y estación de fotos.']};
+const simStart=Date.now();
+function simNow(){const base=new Date(2027,2,2,10,5,0).getTime();return new Date(base+(Date.now()-simStart)*20);} // 1 s real = 20 s de evento
+const toMin=h=>{const[a,b]=h.split(':').map(Number);return a*60+b};
+const fmt=d=>d.toTimeString().slice(0,5);
+let dayView=0,panelBuilt=false;
+
+function curInfo(){
+  const now=simNow(),m=now.getHours()*60+now.getMinutes(),items=AGENDA[0].items;
+  let ci=-1;items.forEach((it,i)=>{if(toMin(it[0])<=m)ci=i});
+  const cur=items[ci],nxt=items[ci+1];
+  const s=toMin(cur[0]),e=nxt?toMin(nxt[0]):s+120;
+  return{now,m,ci,cur,nxt,p:Math.min(1,(m-s)/(e-s))};
+}
+function renderNow(){
+  const c=curInfo();
+  $('#clock').textContent='EN SITIO · 02 MAR · '+fmt(c.now)+' · HORA DEMO';
+  $('#now-mini').innerHTML='<h2>Ahora mismo</h2><div class="k">Día 1 · 02 de marzo · En curso</div><div class="t">'+c.cur[0]+' — '+c.cur[1]+'</div><div class="prog"><b style="width:'+(c.p*100).toFixed(1)+'%"></b></div><div class="k mut">Siguiente: '+(c.nxt?c.nxt[0]+' — '+c.nxt[1]:'Fin del día')+'</div><button class="btn-row" data-go="v-agenda">Ver itinerario completo →</button>';
+  if(dayView===0)renderTimeline();
+}
+function renderTimeline(){
+  const c=curInfo();
+  $('#days').innerHTML=AGENDA.map((d,i)=>'<button class="'+(i===dayView?'on':'')+'" data-day="'+i+'">'+d.d+'</button>').join('');
+  $('#timeline').innerHTML=AGENDA[dayView].items.map((it,i)=>{
+    let cls='';if(dayView===0){if(i<c.ci)cls='done';else if(i===c.ci)cls='cur'}
+    return '<div class="tl-item '+cls+'"><div class="h">'+it[0]+'</div><div class="dot"></div><div class="x"><b>'+it[1]+'</b><span>'+it[2]+'</span></div></div>'}).join('');
+}
+$('#days').onclick=e=>{const b=e.target.closest('[data-day]');if(b){dayView=+b.dataset.day;renderTimeline()}};
+
+function drawQR(seed){
+  const c=$('#qr'),g=c.getContext('2d'),N=25;let s=0;for(const ch of seed)s=(s*31+ch.charCodeAt(0))>>>0;
+  const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+  g.fillStyle='#fff';g.fillRect(0,0,N,N);g.fillStyle='#000';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(rnd()<.5)g.fillRect(x,y,1,1);
+  const finder=(x,y)=>{g.fillStyle='#fff';g.fillRect(x-1,y-1,9,9);g.fillStyle='#000';g.fillRect(x,y,7,7);g.fillStyle='#fff';g.fillRect(x+1,y+1,5,5);g.fillStyle='#000';g.fillRect(x+2,y+2,3,3)};
+  finder(0,0);finder(N-7,0);finder(0,N-7);
+}
+
+/* centro de mando: ingresos simulados */
+const NAMES=['Laura Gómez','Andrés Restrepo','Camila Ortiz','Juan P. Vélez','Sofía Martínez','Diego Castaño','Valentina Ríos','Mateo Arango','Natalia Duque','Sebastián Mejía','Paula Cárdenas','Felipe Zapata','Daniela Torres','Santiago Mora','Manuela Henao','Carlos Mendoza','Juliana Pardo','Esteban Rojas','Mariana López','Tomás Giraldo'];
+const CITIES=['Medellín','Bogotá','Cali','Barranquilla','Bucaramanga','Pereira','Cartagena','Manizales'];
+const REG=540;let inside=312;const zoneLoad={sal:248,lan:22,han:18,com:0,lounge:16,reg:8};
+function feedItem(name,city,zone,me){
+  const ini=name.split(' ').map(w=>w[0]).slice(0,2).join('');
+  const el=document.createElement('div');el.className='feed-item'+(me?' me':'');
+  el.innerHTML='<div class="av" style="'+(me&&agent.photo?'background-image:url('+agent.photo+');color:transparent':'')+'">'+ini+'</div><div class="x"><b>'+name+(me?' (tú)':'')+'</b><span>'+city+' · '+ZONES[zone][0]+'</span></div><div style="text-align:right"><time>'+fmt(simNow())+'</time><div class="ok">✓ FACIAL</div></div>';
+  const f=$('#feed');f.prepend(el);while(f.children.length>9)f.lastChild.remove();
+}
+function renderStats(){
+  $('#st-reg').textContent=REG;$('#st-in').textContent=inside;$('#st-pct').textContent=Math.round(inside/REG*100)+'%';
+  const max=Math.max(...Object.values(zoneLoad),1);
+  $('#zones').innerHTML=Object.keys(zoneLoad).map(k=>'<div class="zrow"><span>'+ZONES[k][0]+'</span><div class="zb"><b style="width:'+(zoneLoad[k]/max*100)+'%"></b></div><em>'+zoneLoad[k]+'</em></div>').join('');
+}
+function tickOps(){
+  if(inside<REG&&Math.random()<.85){inside++;const z=Math.random()<.7?'sal':['lan','han','lounge','reg'][Math.floor(Math.random()*4)];zoneLoad[z]++;
+    feedItem(NAMES[Math.floor(Math.random()*NAMES.length)],CITIES[Math.floor(Math.random()*CITIES.length)],z,false);}
+  renderStats();
+}
+
+function buildPanel(){
+  $('#id-name').textContent=agent.name;$('#id-code').textContent=agent.id;
+  $('#id-photo').src=agent.photo||'';
+  $('#id-access').textContent='ACCESO CONCEDIDO · '+fmt(simNow())+' · SALÓN PRINCIPAL';
+  drawQR(agent.id+agent.name);
+  renderNow();renderTimeline();renderStats();
+  if(!panelBuilt){
+    panelBuilt=true;
+    for(let i=0;i<6;i++)feedItem(NAMES[i*3%NAMES.length],CITIES[i%CITIES.length],i%3?'sal':'reg',false);
+    setInterval(renderNow,3000);setInterval(tickOps,2600);
+  }
+  inside++;zoneLoad.sal++;feedItem(agent.name,'Acceso validado','reg',true);renderStats();
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));$('.views').scrollTop=0;log('Vista: '+v)}
+$('#map').onclick=e=>{const z=e.target.closest('.z');if(!z)return;document.querySelectorAll('.map .z').forEach(x=>x.classList.toggle('sel',x===z));const i=ZONES[z.dataset.z];
+  const next=AGENDA[0].items.find(it=>it[3]===z.dataset.z&&toMin(it[0])>curInfo().m);
+  $('#zone-info').innerHTML='<b>'+i[0]+'</b>'+i[1]+(next?'<br><span class="mut">Próximo aquí: '+next[0]+' — '+next[1]+'</span>':'')};
+document.querySelector('.map .z[data-z="sal"]').classList.add('sel');
+$('#btn-rescan').onclick=()=>startScan('access');
+
+/* ---------- registro técnico ---------- */
+$('#btn-log').onclick=()=>{$('#log-pre').textContent=LOG.join('\n');$('#log').classList.add('on')};
+$('#log-close').onclick=()=>$('#log').classList.remove('on');
+$('#log-copy').onclick=async()=>{const t=LOG.join('\n');try{await navigator.clipboard.writeText(t);toast('Registro copiado')}catch(e){const r=document.createRange();r.selectNodeContents($('#log-pre'));getSelection().removeAllRanges();getSelection().addRange(r);toast('Selecciona y copia')}};
+$('#log-reset').onclick=()=>{if(confirm('¿Borrar el registro de este celular y empezar de cero?')){localStorage.removeItem('uma_agent');location.reload()}};
+// atajo: tocar 5 veces el logo abre el registro técnico desde la intro
+let taps=0;$('.logo-uma').onclick=()=>{if(++taps>=5){taps=0;$('#btn-log').click()}};
+})();
+</script>
+</body>
+</html>
